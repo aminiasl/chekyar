@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>چک‌یار | مدیریت و اسکونت چک</title>
+
+  <!-- تنظیمات PWA برای اندروید، ویندوز و آیفون -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0b4f4a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="چک‌یار">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #131c31;
+      --bg-elev: #1b2742;
+      --bg-input: #0e1628;
+      --border: #253456;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #0f766e;
+      --primary-hover: #14b8a6;
+      --accent: #eab308;
+      --accent-soft: rgba(234, 179, 8, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.15);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.15);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --font: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-elev: #f8fafc;
+      --bg-input: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0b5d56;
+      --primary-hover: #0f766e;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --info: #0284c7;
+      --info-soft: rgba(2, 132, 199, 0.12);
+      --purple: #7e22ce;
+      --purple-soft: rgba(126, 34, 206, 0.12);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font); font-size: 14px; line-height: 1.6;
+      overflow-x: hidden; min-height: 100dvh;
+    }
+
+    /* هدر بالا */
+    .topbar {
+      position: sticky; top: 0; z-index: 90;
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0b4f4a, #0f766e);
+      border: 1px solid var(--accent); color: #f5d061;
+      display: grid; place-items: center; font-weight: 800; font-size: 17px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    /* تب‌های دسکتاپ */
+    .desktop-nav {
+      display: flex; gap: 6px; padding: 10px 16px 0; max-width: 1220px; margin: 0 auto;
+      border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .desktop-nav button {
+      background: transparent; color: var(--text-muted); border: none;
+      border-bottom: 3px solid transparent; padding: 10px 16px;
+      font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: 0.18s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .desktop-nav button.active { color: var(--primary-hover); border-bottom-color: var(--primary-hover); }
+
+    /* کانتینر اصلی */
+    .app-main {
+      max-width: 1220px; margin: 0 auto; padding: 14px 14px 92px;
+    }
+    .page { display: none; animation: fadeIn 0.18s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* ناوبری پایین موبایل */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 95;
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr); gap: 2px;
+      box-shadow: 0 -4px 18px rgba(0,0,0,0.22);
+    }
+    .mobile-nav button {
+      background: transparent; border: none; color: var(--text-muted);
+      font-family: inherit; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 2px; border-radius: 10px; cursor: pointer; position: relative;
+    }
+    .mobile-nav button.active { color: var(--primary-hover); background: rgba(20, 184, 166, 0.1); }
+    .mobile-nav .nav-ico { font-size: 18px; line-height: 1; }
+
+    /* کارت‌ها و گریدها */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    .kpi {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-val { font-size: 18px; font-weight: 800; direction: ltr; text-align: right; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* دکمه‌ها */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: 0.15s; min-height: 40px; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; border-color: transparent; }
+    .btn-success { background: var(--success); color: #fff; border-color: transparent; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239,68,68,0.35); }
+    .btn-danger-solid { background: var(--danger); color: #fff; border-color: transparent; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 34px; border-radius: 8px; }
+    .btn-icon { width: 38px; height: 38px; padding: 0; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    /* فرم‌ها و ورودی‌ها */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    input, select, textarea {
+      width: 100%; background: var(--bg-input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 15px;
+      min-height: 44px; outline: none; transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-hover); }
+    .ltr-input { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; }
+    .input-with-btn { display: flex; gap: 6px; align-items: stretch; }
+    .input-with-btn input { flex: 1; min-width: 0; }
+    .hint { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .words-hint { font-size: 11px; color: var(--accent); font-weight: 600; min-height: 16px; }
+
+    /* بج‌ها و هشدارها */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-pending { background: var(--info-soft); color: var(--info); }
+    .b-bank { background: var(--warn-soft); color: var(--warn); }
+    .b-passed { background: var(--success-soft); color: var(--success); }
+    .b-bounced { background: var(--danger-soft); color: var(--danger); }
+    .b-spent { background: var(--purple-soft); color: var(--purple); }
+    .b-paper { background: var(--accent-soft); color: var(--accent); }
+    .b-elec { background: rgba(20, 184, 166, 0.16); color: var(--primary-hover); }
+
+    .alert-box {
+      padding: 11px 13px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+      border: 1px solid transparent;
+    }
+    .alert-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,158,11,0.3); }
+    .alert-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239,68,68,0.35); }
+    .alert-success { background: var(--success-soft); color: var(--success); border-color: rgba(16,185,129,0.3); }
+    .alert-info { background: var(--info-soft); color: var(--info); border-color: rgba(56,189,248,0.3); }
+
+    /* ردیف‌های چک در اسکونت */
+    .batch-row {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px; position: relative;
+    }
+    .batch-row-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border);
+    }
+    .batch-row-num { font-weight: 800; font-size: 13px; color: var(--primary-hover); }
+    .row-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .row-warnings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    /* باکس محاسبه زنده راس و اسکونت */
+    .ras-summary {
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.22), rgba(11, 79, 74, 0.08));
+      border: 1px solid var(--primary); border-radius: 14px; padding: 14px; margin: 14px 0;
+    }
+    .ras-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .ras-item { background: var(--bg-card); border-radius: 10px; padding: 10px; border: 1px solid var(--border); }
+    .ras-item.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .ras-label { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    .ras-val { font-size: 16px; font-weight: 800; margin-top: 3px; }
+
+    /* لیست کارت چک‌ها */
+    .filter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .pill {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text-muted); font-family: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .check-card {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-right: 4px solid var(--info); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; transition: 0.15s;
+    }
+    .check-card.st-passed { border-right-color: var(--success); }
+    .check-card.st-bank { border-right-color: var(--warn); }
+    .check-card.st-bounced { border-right-color: var(--danger); }
+    .check-card.st-spent { border-right-color: var(--purple); }
+    .check-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .check-amount { font-size: 17px; font-weight: 800; }
+    .check-meta {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 6px 12px; margin: 10px 0; font-size: 12px; color: var(--text-muted);
+    }
+    .check-meta strong { color: var(--text); }
+    .check-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--border); }
+
+    /* ساب‌تب‌ها */
+    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; background: var(--bg-elev); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+    .subtabs button {
+      flex: 1; border: none; background: transparent; color: var(--text-muted);
+      padding: 9px; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .subtabs button.active { background: var(--primary); color: #fff; }
+
+    /* مودال‌ها */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 520px;
+      max-height: 90dvh; overflow-y: auto; padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+
+    /* تقویم شمسی لمسی */
+    .jcal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+    .jcal-selectors { display: flex; gap: 6px; flex: 1; justify-content: center; }
+    .jcal-selectors select { min-height: 36px; padding: 4px 8px; font-size: 13px; width: auto; }
+    .jcal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .jcal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .jcal-day {
+      aspect-ratio: 1; border: 1px solid var(--border); background: var(--bg-elev);
+      color: var(--text); border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center; min-height: 40px;
+    }
+    .jcal-day.today { border-color: var(--accent); color: var(--accent); }
+    .jcal-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .jcal-day.friday { color: var(--danger); }
+    .jcal-day.selected.friday { color: #fff; }
+    .jcal-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
+
+    /* قفل صفحه PIN */
+    .pin-screen {
+      position: fixed; inset: 0; z-index: 500; background: var(--bg);
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-screen.open { display: flex; }
+    .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--primary-hover); transition: 0.15s; }
+    .pin-dot.filled { background: var(--primary-hover); transform: scale(1.1); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; direction: ltr; }
+    .pin-key {
+      height: 60px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-size: 22px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .pin-key:active { background: var(--primary); color: #fff; }
+
+    /* نمودار SVG و جداول */
+    .chart-wrap { width: 100%; overflow-x: auto; padding-bottom: 6px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th, table.data-table td {
+      padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right;
+    }
+    table.data-table th { color: var(--text-muted); font-size: 12px; background: var(--bg-elev); }
+
+    /* پیام Toast */
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; border: 1px solid var(--primary-hover);
+      padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      z-index: 400; opacity: 0; pointer-events: none; transition: 0.25s; max-width: 92vw; text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* دکمه شناور نصب PWA */
+    #pwa-install-btn {
+      display: none; position: fixed; bottom: 80px; left: 16px; z-index: 98;
+      background: #0b4f4a; color: #f5d061; border: 1px solid #d4af37;
+      padding: 10px 15px; border-radius: 12px; font-family: inherit;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.4); align-items: center; gap: 6px;
+    }
+
+    /* رسید متنی */
+    .receipt-pre {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; white-space: pre-wrap;
+      font-family: inherit; font-size: 13px; line-height: 1.75; margin: 0 0 12px;
+      user-select: all;
+    }
+
+    /* واکنش‌گرا موبایل */
+    @media (max-width: 780px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: grid; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .row-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .ras-grid { grid-template-columns: repeat(2, 1fr); }
+      .app-main { padding: 10px 10px 88px; }
+      .kpi-val { font-size: 16px; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- صفحه قفل رمز عددی (PIN) -->
+  <div id="pinScreen" class="pin-screen">
+    <div class="brand-logo" style="width:54px;height:54px;font-size:24px;">چ</div>
+    <h2 style="margin:12px 0 4px;">چک‌یار قفل است</h2>
+    <div id="pinMsg" style="font-size:13px;color:var(--text-muted);">رمز عبور ۴ رقمی را وارد کنید</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pinPress('1')">1</button>
+      <button class="pin-key" onclick="pinPress('2')">2</button>
+      <button class="pin-key" onclick="pinPress('3')">3</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button>
+      <button class="pin-key" onclick="pinPress('5')">5</button>
+      <button class="pin-key" onclick="pinPress('6')">6</button>
+      <button class="pin-key" onclick="pinPress('7')">7</button>
+      <button class="pin-key" onclick="pinPress('8')">8</button>
+      <button class="pin-key" onclick="pinPress('9')">9</button>
+      <button class="pin-key" onclick="pinClear()" style="font-size:14px;">پاک</button>
+      <button class="pin-key" onclick="pinPress('0')">0</button>
+      <button class="pin-key" onclick="pinBack()" style="font-size:16px;">⌫</button>
+    </div>
+  </div>
+
+  <!-- هدر بالا -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">چ</div>
+      <div>
+        <div class="brand-title">چک‌یار</div>
+        <div class="brand-sub" id="todayHeader">مدیریت و اسکونت چک</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-sm" id="sayyadAlertPill" style="display:none;background:var(--warn-soft);color:var(--warn);border-color:rgba(245,158,11,0.35);" onclick="openUnregisteredSayyad()">
+        صیاد ثبت‌نشده: <span id="sayyadAlertCount">0</span>
+      </button>
+      <button class="btn btn-icon" title="تغییر تم تیره/روشن" onclick="toggleTheme()" id="themeBtn">☀️</button>
+      <button class="btn btn-icon" title="قفل برنامه" onclick="lockApp()" id="lockTopBtn" style="display:none;">🔒</button>
+      <button class="btn btn-sm btn-primary" onclick="exportBackup()">بکاپ سریع</button>
+    </div>
+  </header>
+
+  <!-- منوی دسکتاپ -->
+  <nav class="desktop-nav" id="desktopNav">
+    <button class="active" data-tab="dashboard" onclick="switchTab('dashboard')">داشبورد</button>
+    <button data-tab="discount" onclick="switchTab('discount')">اسکونت و ثبت چک</button>
+    <button data-tab="checks" onclick="switchTab('checks')">لیست چک‌ها</button>
+    <button data-tab="people" onclick="switchTab('people')">اشخاص و بدحساب‌ها</button>
+    <button data-tab="reports" onclick="switchTab('reports')">نمودار، بکاپ و تنظیمات</button>
+  </nav>
+
+  <!-- محتوای اصلی -->
+  <main class="app-main">
+
+    <!-- ==================== ۱. داشبورد ==================== -->
+    <section id="page-dashboard" class="page active">
+      <div id="dashAlerts"></div>
+
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="kpi">
+          <span class="kpi-label">موجودی چک‌های در جریان</span>
+          <span class="kpi-val" id="kpiActiveSum" style="color:var(--info);">0</span>
+          <span class="kpi-sub" id="kpiActiveCount">0 فقره (نزد صندوق و بانک)</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">پاس شده (وصولی)</span>
+          <span class="kpi-val" id="kpiPassedSum" style="color:var(--success);">0</span>
+          <span class="kpi-sub" id="kpiPassedCount">0 فقره</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">برگشتی (نیاز به پیگیری)</span>
+          <span class="kpi-val" id="kpiBouncedSum" style="color:var(--danger);">0</span>
+          <span class="kpi-sub" id="kpiBouncedCount">0 فقره</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">سود کل معاملات اسکونت</span>
+          <span class="kpi-val" id="kpiFeeSum" style="color:var(--accent);">0</span>
+          <span class="kpi-sub" id="kpiDealsCount">0 معامله ثبت شده</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">سررسیدهای نزدیک (۱۰ روز آینده و گذشته)</h3>
+            <button class="btn btn-sm btn-primary" onclick="switchTab('discount')">+ ثبت / اسکونت جدید</button>
+          </div>
+          <div id="upcomingList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">چک‌های کاغذی ثبت‌نشده در سامانه صیاد</h3>
+            <button class="btn btn-sm" onclick="openUnregisteredSayyad()">مشاهده همه</button>
+          </div>
+          <div id="unregSayyadList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ۲. اسکونت و ثبت چک ==================== -->
+    <section id="page-discount" class="page">
+      <div class="subtabs">
+        <button class="active" id="subDiscNewBtn" onclick="switchDiscountSub('new')">معامله اسکونت / ثبت دسته‌ای</button>
+        <button id="subDiscArchiveBtn" onclick="switchDiscountSub('archive')">آرشیو معاملات اسکونت (<span id="archiveCountBadge">0</span>)</button>
+      </div>
+
+      <!-- فرم ثبت اسکونت و چک دسته‌ای -->
+      <div id="discountNewWrap">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">مشخصات مشتری و نرخ کارمزد</h3>
+            <button class="btn btn-sm" onclick="resetDiscountForm()">پاک‌سازی فرم</button>
+          </div>
+
+          <div class="grid-4">
+            <div class="field">
+              <label>نام مشتری (ارائه‌دهنده چک) *</label>
+              <input type="text" id="discClient" list="clientsDatalist" placeholder="مثلاً: علی رضایی">
+            </div>
+            <div class="field">
+              <label>تاریخ مبنای راس‌گیری</label>
+              <div class="input-with-btn">
+                <input type="text" id="discBaseDate" class="ltr-input" placeholder="1405/09/21" oninput="autoFormatDateInput(this); recalcDiscount();">
+                <button type="button" class="btn btn-icon" onclick="openDatePicker('discBaseDate', recalcDiscount)">📅</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>نرخ کارمزد (%) <span style="font-weight:400;">(۰ = ثبت عادی بدون اسکونت)</span></label>
+              <input type="number" id="discRate" class="ltr-input" step="0.1" min="0" value="4.5" oninput="recalcDiscount()">
+            </div>
+            <div class="field">
+              <label>روش محاسبه کارمزد</label>
+              <select id="discRateMode" onchange="recalcDiscount()">
+                <option value="monthly">درصد ماهانه (بر اساس راس ۳۰ روزه)</option>
+                <option value="daily">درصد روزانه (بر اساس روز راس)</option>
+                <option value="flat">درصد ثابت از کل مبلغ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label>توضیحات معامله (اختیاری)</label>
+            <input type="text" id="discNote" placeholder="شماره کارت پرداختی، توافق یا یادداشت...">
+          </div>
+        </div>
+
+        <!-- لیست ردیف‌های چک -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">چک‌های این معامله (<span id="batchCountLabel">1</span> فقره)</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-accent" onclick="repeatLastRowNextMonth()">+ تکرار چک برای ماه بعد</button>
+              <button class="btn btn-sm btn-primary" onclick="addBatchRow()">+ افزودن چک جدید</button>
+            </div>
+          </div>
+
+          <div id="batchRowsContainer"></div>
+
+          <!-- خلاصه زنده راس‌گیری و مبلغ نقد -->
+          <div class="ras-summary">
+            <div class="ras-grid">
+              <div class="ras-item">
+                <div class="ras-label">جمع کل چک‌ها</div>
+                <div class="ras-val" id="rasTotal">0</div>
+                <div class="words-hint" id="rasTotalWords"></div>
+              </div>
+              <div class="ras-item">
+                <div class="ras-label">راس وزنی و تاریخ راس</div>
+                <div class="ras-val" id="rasDays">0 روز</div>
+                <div class="hint" id="rasDate">-</div>
+              </div>
+              <div class="ras-item">
+                <div class="ras-label">کسر کارمزد اسکونت</div>
+                <div class="ras-val" id="rasFee" style="color:var(--danger);">0</div>
+                <div class="hint" id="rasEffPct">0% مؤثر</div>
+              </div>
+              <div class="ras-item highlight">
+                <div class="ras-label">خالص نقد پرداختی به مشتری</div>
+                <div class="ras-val" id="rasNet" style="color:var(--success);">0</div>
+                <div class="words-hint" id="rasNetWords"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-success" style="flex:2;min-width:210px;" onclick="saveDiscountDeal(false)">
+              ثبت نهایی معامله و انتقال به چک‌های دریافتی
+            </button>
+            <button class="btn btn-primary" style="flex:1;min-width:170px;" onclick="saveDiscountDeal(true)">
+              ثبت نهایی + صدور رسید واتساپ
+            </button>
+            <button class="btn" onclick="previewCurrentReceipt()">پیش‌نمایش رسید</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- آرشیو معاملات اسکونت -->
+      <div id="discountArchiveWrap" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">آرشیو معاملات اسکونت</h3>
+            <input type="text" id="archiveSearch" placeholder="جستجو نام مشتری یا تاریخ..." style="max-width:260px;" oninput="renderArchive()">
+          </div>
+          <div id="archiveList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ۳. لیست چک‌ها ==================== -->
+    <section id="page-checks" class="page">
+      <div class="card">
+        <div class="grid-3" style="margin-bottom:10px;">
+          <input type="text" id="checkSearch" placeholder="جستجو صیادی، مشتری، صاحب حساب، بانک، گیرنده..." oninput="renderChecks()">
+          <select id="checkTypeFilter" onchange="renderChecks()">
+            <option value="all">همه نوع چک (کاغذی و الکترونیک)</option>
+            <option value="paper">فقط چک کاغذی</option>
+            <option value="electronic">فقط چک الکترونیک</option>
+          </select>
+          <select id="checkSort" onchange="renderChecks()">
+            <option value="due_asc">مرتب‌سازی: نزدیک‌ترین سررسید</option>
+            <option value="due_desc">مرتب‌سازی: دورترین سررسید</option>
+            <option value="amt_desc">مرتب‌سازی: بیشترین مبلغ</option>
+            <option value="created_desc">مرتب‌سازی: جدیدترین ثبت</option>
+          </select>
+        </div>
+
+        <div class="filter-pills" id="statusPills">
+          <button class="pill active" data-st="all" onclick="setStatusFilter('all')">همه</button>
+          <button class="pill" data-st="pending" onclick="setStatusFilter('pending')">در جریان (صندوق)</button>
+          <button class="pill" data-st="bank" onclick="setStatusFilter('bank')">واگذار به بانک</button>
+          <button class="pill" data-st="passed" onclick="setStatusFilter('passed')">پاس شده</button>
+          <button class="pill" data-st="bounced" onclick="setStatusFilter('bounced')">برگشتی</button>
+          <button class="pill" data-st="spent" onclick="setStatusFilter('spent')">خرج شده (به غیر)</button>
+          <button class="pill" data-st="unreg_sayyad" onclick="setStatusFilter('unreg_sayyad')">صیاد ثبت‌نشده</button>
+        </div>
+
+        <div id="checksSummaryBar" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"></div>
+        <div id="checksList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ۴. اشخاص و صاحبان حساب ==================== -->
+    <section id="page-people" class="page">
+      <div class="subtabs">
+        <button class="active" id="subPeopleClientsBtn" onclick="switchPeopleSub('clients')">حساب مشتریان (ارائه‌دهندگان چک)</button>
+        <button id="subPeopleHoldersBtn" onclick="switchPeopleSub('holders')">صاحبان حساب چک (تشخیص بدحساب‌ها)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" id="peopleListTitle">لیست مشتریان</h3>
+          <input type="text" id="peopleSearch" placeholder="جستجو نام شخص..." style="max-width:260px;" oninput="renderPeople()">
+        </div>
+        <div id="peopleList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ۵. نمودار، بکاپ و تنظیمات ==================== -->
+    <section id="page-reports" class="page">
+      <!-- نمودار ماهانه -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">نمودار موجودی و سررسید چک‌ها بر اساس ماه</h3>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="reportYear" style="width:auto;min-height:36px;padding:4px 10px;" onchange="renderReports()"></select>
+            <select id="reportStatusScope" style="width:auto;min-height:36px;padding:4px 10px;" onchange="renderReports()">
+              <option value="all">همه چک‌ها</option>
+              <option value="active">فقط در جریان و بانک</option>
+              <option value="passed">فقط پاس شده</option>
+              <option value="bounced">فقط برگشتی</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-wrap" id="monthlyChartWrap"></div>
+        <div style="overflow-x:auto;margin-top:12px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ماه</th>
+                <th>تعداد چک</th>
+                <th>جمع مبلغ</th>
+                <th>پاس شده</th>
+                <th>برگشتی</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- نمودار تفکیک وضعیت -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">گزارش تفکیک وضعیت چک‌ها و خروجی اکسل</h3>
+          <button class="btn btn-sm btn-primary" onclick="exportCSV()">خروجی اکسل (CSV)</button>
+        </div>
+        <div id="statusBarsWrap"></div>
+      </div>
+
+      <!-- پشتیبان‌گیری هوشمند و ضد بازنویسی -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">پشتیبان‌گیری هوشمند و انتقال بین دستگاه‌ها</h3>
+        </div>
+        <div class="alert-box alert-info">
+          <span>🛡️</span>
+          <div>
+            سیستم محافظت نسخه فعال است: هنگام بازگردانی فایل بکاپ، تاریخ آخرین تغییر و شماره نسخه فایل با اطلاعات فعلی این دستگاه مقایسه می‌شود و در صورت قدیمی‌تر بودن فایل ورودی، هشدار قرمز نمایش داده می‌شود تا اطلاعات جدیدتان از دست نرود.
+          </div>
+        </div>
+        <div id="backupMetaInfo" style="font-size:12px;color:var(--text-muted);margin-bottom:12px;"></div>
+        <div class="grid-2">
+          <button class="btn btn-primary btn-block" onclick="exportBackup()">دانلود فایل پشتیبان (JSON)</button>
+          <label class="btn btn-accent btn-block" style="cursor:pointer;">
+            بازگردانی فایل پشتیبان (JSON)
+            <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;" onchange="handleBackupFile(event)">
+          </label>
+        </div>
+      </div>
+
+      <!-- تنظیمات امنیت و سیستم -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">تنظیمات امنیت، واحد پول و نمایش</h3>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>واحد نمایش مبالغ</label>
+            <select id="currencySelect" onchange="changeCurrency(this.value)">
+              <option value="تومان">تومان</option>
+              <option value="ریال">ریال</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>قفل رمز عبور عددی (PIN ۴ رقمی)</label>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-primary" style="flex:1;" onclick="openPinSetupModal()">تنظیم / تغییر رمز</button>
+              <button class="btn btn-danger" id="removePinBtn" style="display:none;" onclick="removePin()">حذف رمز</button>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:12px;color:var(--text-muted);">نسخه آفلاین PWA ۱.۰ | ذخیره‌سازی محلی در دستگاه</span>
+          <button class="btn btn-sm btn-danger" onclick="clearAllDataConfirm()">پاک کردن کل اطلاعات برنامه</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ناوبری پایین موبایل -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="nav-ico">🏠</span>داشبورد</button>
+    <button data-tab="discount" onclick="switchTab('discount')"><span class="nav-ico">🧮</span>اسکونت</button>
+    <button data-tab="checks" onclick="switchTab('checks')"><span class="nav-ico">💳</span>چک‌ها</button>
+    <button data-tab="people" onclick="switchTab('people')"><span class="nav-ico">👥</span>اشخاص</button>
+    <button data-tab="reports" onclick="switchTab('reports')"><span class="nav-ico">📊</span>گزارش</button>
+  </nav>
+
+  <!-- دکمه شناور نصب PWA -->
+  <button id="pwa-install-btn">📲 نصب اپلیکیشن چک‌یار</button>
+
+  <!-- دیتالیست خودکار اسامی قبلی -->
+  <datalist id="clientsDatalist"></datalist>
+  <datalist id="holdersDatalist"></datalist>
+  <datalist id="banksDatalist">
+    <option value="ملی"><option value="ملت"><option value="صادرات"><option value="تجارت"><option value="سپه">
+    <option value="کشاورزی"><option value="مسکن"><option value="پاسارگاد"><option value="سامان"><option value="پارسیان">
+    <option value="اقتصاد نوین"><option value="رفاه"><option value="شهر"><option value="سینا"><option value="آینده">
+    <option value="رسالت"><option value="مهر ایران"><option value="کارآفرین"><option value="دی"><option value="خاورمیانه">
+  </datalist>
+
+  <!-- ==================== مودال تقویم شمسی لمسی ==================== -->
+  <div class="modal-backdrop" id="datePickerModal" onclick="if(event.target===this) closeModal('datePickerModal')">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 class="modal-title">انتخاب تاریخ شمسی</h3>
+        <button class="btn btn-sm" onclick="closeModal('datePickerModal')">بستن</button>
+      </div>
+      <div class="jcal-head">
+        <button class="btn btn-icon" onclick="jcalShiftMonth(-1)">▶</button>
+        <div class="jcal-selectors">
+          <select id="jcalMonth" onchange="renderJCal()"></select>
+          <select id="jcalYear" onchange="renderJCal()"></select>
+        </div>
+        <button class="btn btn-icon" onclick="jcalShiftMonth(1)">◀</button>
+      </div>
+      <div class="jcal-weekdays">
+        <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span style="color:var(--danger);">ج</span>
+      </div>
+      <div class="jcal-days" id="jcalDays"></div>
+      <div class="jcal-shortcuts">
+        <button class="btn btn-sm" onclick="jcalPickOffset(0,0)">امروز</button>
+        <button class="btn btn-sm" onclick="jcalPickOffset(0,1)">+۱ ماه</button>
+        <button class="btn btn-sm" onclick="jcalPickOffset(0,2)">+۲ ماه</button>
+        <button class="btn btn-sm" onclick="jcalPickOffset(0,3)">+۳ ماه</button>
+        <button class="btn btn-sm" onclick="jcalPickOffset(15,0)">+۱۵ روز</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال تغییر وضعیت و ویرایش چک ==================== -->
+  <div class="modal-backdrop" id="checkModal" onclick="if(event.target===this) closeModal('checkModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="checkModalTitle">مدیریت و پیگیری چک</h3>
+        <button class="btn btn-sm" onclick="closeModal('checkModal')">بستن</button>
+      </div>
+      <div id="checkModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال جزئیات حساب شخص / صاحب حساب ==================== -->
+  <div class="modal-backdrop" id="personModal" onclick="if(event.target===this) closeModal('personModal')">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="personModalTitle">گردش حساب</h3>
+        <button class="btn btn-sm" onclick="closeModal('personModal')">بستن</button>
+      </div>
+      <div id="personModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال رسید متنی واتساپ/پیامک ==================== -->
+  <div class="modal-backdrop" id="receiptModal" onclick="if(event.target===this) closeModal('receiptModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">رسید متنی معامله اسکونت</h3>
+        <button class="btn btn-sm" onclick="closeModal('receiptModal')">بستن</button>
+      </div>
+      <pre class="receipt-pre" id="receiptText"></pre>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" style="flex:1;" onclick="copyReceipt()">کپی متن رسید</button>
+        <button class="btn btn-success" style="flex:1;" onclick="shareReceipt('whatsapp')">ارسال در واتساپ</button>
+        <button class="btn" onclick="shareReceipt('native')">اشتراک‌گذاری</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال هشدار تداخل نسخه بکاپ ==================== -->
+  <div class="modal-backdrop" id="backupConflictModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="conflictTitle" style="color:var(--danger);">هشدار بازگردانی پشتیبان</h3>
+      </div>
+      <div id="conflictBody"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="closeModal('backupConflictModal'); pendingBackupData=null;">انصراف (حفظ اطلاعات فعلی)</button>
+        <button class="btn btn-danger-solid" style="flex:1;" onclick="confirmRestoreBackup()">تأیید و جایگزینی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال تنظیم PIN ==================== -->
+  <div class="modal-backdrop" id="pinSetupModal" onclick="if(event.target===this) closeModal('pinSetupModal')">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-head">
+        <h3 class="modal-title">تنظیم رمز عبور ۴ رقمی</h3>
+        <button class="btn btn-sm" onclick="closeModal('pinSetupModal')">بستن</button>
+      </div>
+      <div class="field">
+        <label>رمز جدید (دقیقاً ۴ رقم انگلیسی)</label>
+        <input type="password" inputmode="numeric" maxlength="4" id="newPin1" class="ltr-input" placeholder="مثلاً 1368">
+      </div>
+      <div class="field">
+        <label>تکرار رمز جدید</label>
+        <input type="password" inputmode="numeric" maxlength="4" id="newPin2" class="ltr-input" placeholder="تکرار ۴ رقم">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveNewPin()">ذخیره رمز عبور</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   ۱. موتور دقیق تقویم شمسی (الگوریتم استاندارد برکوفسکی)
+   ========================================================= */
+const JALALI = (() => {
+  const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+  const monthNames = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const div = (a, b) => ~~(a / b);
+  const mod = (a, b) => a - ~~(a / b) * b;
+
+  function jalCal(jy) {
+    let bl = breaks.length, gy = jy + 621, leapJ = -14, jp = breaks[0], jm, jump = 0, leap, leapG, march, n, i;
+    for (i = 1; i < bl; i++) {
+      jm = breaks[i];
+      jump = jm - jp;
+      if (jy < jm) break;
+      leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+      jp = jm;
+    }
+    n = jy - jp;
+    leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+    if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+    leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+    march = 20 + leapJ - leapG;
+    if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+    leap = mod(mod(n + 1, 33) - 1, 4);
+    if (leap === -1) leap = 4;
+    return { leap, gy, march };
+  }
+
+  function isLeap(jy) { return jalCal(jy).leap === 0; }
+  function monthLength(jy, jm) { return jm <= 6 ? 31 : jm <= 11 ? 30 : (isLeap(jy) ? 30 : 29); }
+
+  function g2d(gy, gm, gd) {
+    let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+    return d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  }
+
+  function d2g(jdn) {
+    let j = 4 * jdn + 139361631;
+    j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+    let i = div(mod(j, 1461), 4) * 5 + 308;
+    let gd = div(mod(i, 153), 5) + 1;
+    let gm = mod(div(i, 153), 12) + 1;
+    let gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+    return { gy, gm, gd };
+  }
+
+  function j2d(jy, jm, jd) {
+    let r = jalCal(jy);
+    return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+  }
+
+  function d2j(jdn) {
+    let gy = d2g(jdn).gy, jy = gy - 621, r = jalCal(jy), jdn1f = g2d(gy, 3, r.march);
+    let jd, jm, k = jdn - jdn1f;
+    if (k >= 0) {
+      if (k <= 185) { jm = 1 + div(k, 31); jd = mod(k, 31) + 1; return { jy, jm, jd }; }
+      k -= 186;
+    } else {
+      jy -= 1; k += 179; if (r.leap === 1) k += 1;
+    }
+    jm = 7 + div(k, 30); jd = mod(k, 30) + 1;
+    return { jy, jm, jd };
+  }
+
+  const pad = n => String(n).padStart(2, '0');
+  const format = (jy, jm, jd) => `${jy}/${pad(jm)}/${pad(jd)}`;
+
+  function parse(str) {
+    if (!str) return null;
+    const clean = toEnDigits(String(str)).replace(/[^\d\/\-]/g, '');
+    const parts = clean.split(/[\/\-]/).filter(Boolean);
+    if (parts.length !== 3) return null;
+    let jy = parseInt(parts[0], 10), jm = parseInt(parts[1], 10), jd = parseInt(parts[2], 10);
+    if (jy < 100) jy += 1400;
+    if (jy < 1300 || jy > 1500 || jm < 1 || jm > 12) return null;
+    if (jd < 1 || jd > monthLength(jy, jm)) return null;
+    return { jy, jm, jd };
+  }
+
+  function today() {
+    const d = new Date();
+    const j = d2j(g2d(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+    return format(j.jy, j.jm, j.jd);
+  }
+
+  function fromTimestamp(ts) {
+    const d = new Date(ts);
+    const j = d2j(g2d(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+    return `${format(j.jy, j.jm, j.jd)} ساعت ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function diffDays(dateStrA, dateStrB) {
+    const a = parse(dateStrA), b = parse(dateStrB);
+    if (!a || !b) return null;
+    return j2d(b.jy, b.jm, b.jd) - j2d(a.jy, a.jm, a.jd);
+  }
+
+  function addDays(dateStr, days) {
+    const p = parse(dateStr);
+    if (!p) return dateStr;
+    const r = d2j(j2d(p.jy, p.jm, p.jd) + Math.round(days));
+    return format(r.jy, r.jm, r.jd);
+  }
+
+  function addMonths(dateStr, deltaMonths) {
+    const p = parse(dateStr);
+    if (!p) return today();
+    let total = p.jy * 12 + (p.jm - 1) + deltaMonths;
+    let ny = Math.floor(total / 12);
+    let nm = (total % 12) + 1;
+    if (nm <= 0) { nm += 12; ny -= 1; }
+    let nd = Math.min(p.jd, monthLength(ny, nm));
+    return format(ny, nm, nd);
+  }
+
+  function weekday(jy, jm, jd) { return (j2d(jy, jm, jd) + 2) % 7; } // 0=شنبه .. 6=جمعه
+
+  return { monthNames, isLeap, monthLength, j2d, d2j, parse, format, today, fromTimestamp, diffDays, addDays, addMonths, weekday };
+})();
+
+/* =========================================================
+   ۲. توابع کمکی اعداد، حروف فارسی و امنیت متن
+   ========================================================= */
+function toEnDigits(s) {
+  return String(s || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+function parseMoney(val) {
+  const cleaned = toEnDigits(val).replace(/[^\d]/g, '');
+  return cleaned ? parseInt(cleaned, 10) : 0;
+}
+function fmtMoney(n) {
+  const num = Math.round(Number(n) || 0);
+  return num.toLocaleString('en-US');
+}
+function fmtCurrency(n) {
+  return `${fmtMoney(n)} ${DB.settings.currency}`;
+}
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function numToPersianWords(num) {
+  num = Math.floor(Math.abs(Number(num) || 0));
+  if (num === 0) return '';
+  const yekan = ['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه'];
+  const dahgan = ['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+  const dah = ['ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+  const sadgan = ['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+  const scales = ['','هزار','میلیون','میلیارد','تریلیون'];
+  function three(n) {
+    let parts = [];
+    let s = Math.floor(n / 100), r = n % 100;
+    if (s) parts.push(sadgan[s]);
+    if (r >= 10 && r < 20) parts.push(dah[r - 10]);
+    else {
+      let d = Math.floor(r / 10), y = r % 10;
+      if (d) parts.push(dahgan[d]);
+      if (y) parts.push(yekan[y]);
+    }
+    return parts.join(' و ');
+  }
+  let res = [], idx = 0;
+  while (num > 0 && idx < scales.length) {
+    let chunk = num % 1000;
+    if (chunk) res.unshift(three(chunk) + (scales[idx] ? ' ' + scales[idx] : ''));
+    num = Math.floor(num / 1000);
+    idx++;
+  }
+  return res.join(' و ') + ' ' + DB.settings.currency;
+}
+
+function autoFormatDateInput(el) {
+  let raw = toEnDigits(el.value).replace(/[^\d\/]/g, '');
+  let digits = raw.replace(/\//g, '');
+  if (raw.indexOf('/') === -1) {
+    if (digits.length === 8 && (digits.startsWith('13') || digits.startsWith('14'))) {
+      el.value = `${digits.slice(0,4)}/${digits.slice(4,6)}/${digits.slice(6,8)}`;
+    } else if (digits.length === 6) {
+      el.value = `14${digits.slice(0,2)}/${digits.slice(2,4)}/${digits.slice(4,6)}`;
+    }
+  } else {
+    el.value = raw;
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* =========================================================
+   ۳. دیتابیس محلی و مدیریت نسخه بکاپ
+   ========================================================= */
+const STORAGE_KEY = 'chekyar_db_v1';
+
+function defaultDB() {
+  return {
+    meta: {
+      app: 'ChekYar',
+      schemaVersion: 1,
+      revision: 0,
+      lastModified: Date.now(),
+      deviceId: 'dev-' + Math.random().toString(36).slice(2, 10)
+    },
+    settings: {
+      theme: 'dark',
+      currency: 'تومان',
+      pin: ''
+    },
+    checks: [],
+    deals: []
+  };
+}
+
+let DB = loadDB();
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultDB();
+    const parsed = JSON.parse(raw);
+    const def = defaultDB();
+    return {
+      meta: { ...def.meta, ...(parsed.meta || {}) },
+      settings: { ...def.settings, ...(parsed.settings || {}) },
+      checks: Array.isArray(parsed.checks) ? parsed.checks : [],
+      deals: Array.isArray(parsed.deals) ? parsed.deals : []
+    };
+  } catch (e) {
+    return defaultDB();
+  }
+}
+
+function saveDB(bumpRevision = true) {
+  if (bumpRevision) {
+    DB.meta.revision = (DB.meta.revision || 0) + 1;
+    DB.meta.lastModified = Date.now();
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+  refreshDatalists();
+  updateTopSayyadAlert();
+}
+
+const STATUS_INFO = {
+  pending: { label: 'در جریان (صندوق)', cls: 'b-pending', card: 'st-pending' },
+  bank:    { label: 'واگذار به بانک',   cls: 'b-bank',    card: 'st-bank' },
+  passed:  { label: 'پاس شده',          cls: 'b-passed',  card: 'st-passed' },
+  bounced: { label: 'برگشتی',           cls: 'b-bounced', card: 'st-bounced' },
+  spent:   { label: 'خرج شده (به غیر)', cls: 'b-spent',   card: 'st-spent' }
+};
+
+function getBadHoldersMap() {
+  const map = {};
+  DB.checks.forEach(c => {
+    const h = (c.accountHolder || '').trim();
+    if (!h) return;
+    if (!map[h]) map[h] = { total: 0, bounced: 0, bouncedSum: 0 };
+    map[h].total++;
+    if (c.status === 'bounced') { map[h].bounced++; map[h].bouncedSum += Number(c.amount) || 0; }
+  });
+  return map;
+}
+
+/* =========================================================
+   ۴. تقویم شمسی لمسی (مودال)
+   ========================================================= */
+let jcalState = { targetId: null, onSelect: null, jy: 1405, jm: 1, selected: '' };
+
+function openDatePicker(inputId, onSelectCb) {
+  const el = document.getElementById(inputId);
+  const cur = JALALI.parse(el ? el.value : '') || JALALI.parse(JALALI.today());
+  jcalState = {
+    targetId: inputId,
+    onSelect: onSelectCb || null,
+    jy: cur.jy,
+    jm: cur.jm,
+    selected: JALALI.format(cur.jy, cur.jm, cur.jd)
+  };
+  const mSel = document.getElementById('jcalMonth');
+  const ySel = document.getElementById('jcalYear');
+  if (!mSel.options.length) {
+    JALALI.monthNames.forEach((m, idx) => mSel.add(new Option(m, idx + 1)));
+    for (let y = 1398; y <= 1415; y++) ySel.add(new Option(y, y));
+  }
+  mSel.value = jcalState.jm;
+  ySel.value = jcalState.jy;
+  renderJCal();
+  openModal('datePickerModal');
+}
+
+function jcalShiftMonth(delta) {
+  jcalState.jm += delta;
+  if (jcalState.jm > 12) { jcalState.jm = 1; jcalState.jy++; }
+  if (jcalState.jm < 1) { jcalState.jm = 12; jcalState.jy--; }
+  document.getElementById('jcalMonth').value = jcalState.jm;
+  document.getElementById('jcalYear').value = jcalState.jy;
+  renderJCal();
+}
+
+function renderJCal() {
+  jcalState.jm = parseInt(document.getElementById('jcalMonth').value, 10);
+  jcalState.jy = parseInt(document.getElementById('jcalYear').value, 10);
+  const daysEl = document.getElementById('jcalDays');
+  const len = JALALI.monthLength(jcalState.jy, jcalState.jm);
+  const firstWd = JALALI.weekday(jcalState.jy, jcalState.jm, 1);
+  const todayStr = JALALI.today();
+  let html = '';
+  for (let i = 0; i < firstWd; i++) html += '<div></div>';
+  for (let d = 1; d <= len; d++) {
+    const f = JALALI.format(jcalState.jy, jcalState.jm, d);
+    const wd = (firstWd + d - 1) % 7;
+    const cls = ['jcal-day'];
+    if (f === todayStr) cls.push('today');
+    if (f === jcalState.selected) cls.push('selected');
+    if (wd === 6) cls.push('friday');
+    html += `<button type="button" class="${cls.join(' ')}" onclick="jcalChoose('${f}')">${d}</button>`;
+  }
+  daysEl.innerHTML = html;
+}
+
+function jcalChoose(dateStr) {
+  const el = document.getElementById(jcalState.targetId);
+  if (el) {
+    el.value = dateStr;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  closeModal('datePickerModal');
+  if (typeof jcalState.onSelect === 'function') jcalState.onSelect(dateStr);
+}
+
+function jcalPickOffset(days, months) {
+  let d = JALALI.today();
+  if (months) d = JALALI.addMonths(d, months);
+  if (days) d = JALALI.addDays(d, days);
+  jcalChoose(d);
+}
+
+/* =========================================================
+   ۵. ناوبری، تم و مودال‌ها
+   ========================================================= */
+let currentTab = 'dashboard';
+let statusFilter = 'all';
+let peopleSubTab = 'clients';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelectorAll('#desktopNav button, #mobileNav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'discount') { renderArchive(); recalcDiscount(); }
+  if (tab === 'checks') renderChecks();
+  if (tab === 'people') renderPeople();
+  if (tab === 'reports') renderReports();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function applyTheme() {
+  const th = DB.settings.theme || 'dark';
+  document.documentElement.setAttribute('data-theme', th);
+  document.getElementById('themeBtn').textContent = th === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  DB.settings.theme = DB.settings.theme === 'dark' ? 'light' : 'dark';
+  saveDB(false);
+  applyTheme();
+}
+
+function refreshDatalists() {
+  const clients = [...new Set([...DB.checks.map(c => c.client), ...DB.deals.map(d => d.client)].filter(Boolean))];
+  const holders = [...new Set(DB.checks.map(c => c.accountHolder).filter(Boolean))];
+  document.getElementById('clientsDatalist').innerHTML = clients.map(x => `<option value="${esc(x)}">`).join('');
+  document.getElementById('holdersDatalist').innerHTML = holders.map(x => `<option value="${esc(x)}">`).join('');
+}
+
+function updateTopSayyadAlert() {
+  const unreg = DB.checks.filter(c => c.type === 'paper' && !c.sayyadRegistered && c.status !== 'passed' && c.status !== 'spent');
+  const pill = document.getElementById('sayyadAlertPill');
+  document.getElementById('sayyadAlertCount').textContent = unreg.length;
+  pill.style.display = unreg.length ? 'inline-flex' : 'none';
+}
+
+function openUnregisteredSayyad() {
+  switchTab('checks');
+  setStatusFilter('unreg_sayyad');
+}
+
+/* =========================================================
+   ۶. داشبورد
+   ========================================================= */
+function renderDashboard() {
+  const today = JALALI.today();
+  document.getElementById('todayHeader').textContent = `امروز ${today}`;
+
+  const active = DB.checks.filter(c => c.status === 'pending' || c.status === 'bank');
+  const passed = DB.checks.filter(c => c.status === 'passed');
+  const bounced = DB.checks.filter(c => c.status === 'bounced');
+  const sum = arr => arr.reduce((a, c) => a + (Number(c.amount) || 0), 0);
+
+  document.getElementById('kpiActiveSum').textContent = fmtCurrency(sum(active));
+  document.getElementById('kpiActiveCount').textContent = `${active.length} فقره (نزد صندوق و بانک)`;
+  document.getElementById('kpiPassedSum').textContent = fmtCurrency(sum(passed));
+  document.getElementById('kpiPassedCount').textContent = `${passed.length} فقره`;
+  document.getElementById('kpiBouncedSum').textContent = fmtCurrency(sum(bounced));
+  document.getElementById('kpiBouncedCount').textContent = `${bounced.length} فقره`;
+  const totalFee = DB.deals.reduce((a, d) => a + (Number(d.feeAmount) || 0), 0);
+  document.getElementById('kpiFeeSum').textContent = fmtCurrency(totalFee);
+  document.getElementById('kpiDealsCount').textContent = `${DB.deals.length} معامله اسکونت`;
+
+  // هشدارهای بالای داشبورد
+  const alerts = [];
+  const overdue = active.filter(c => (JALALI.diffDays(today, c.dueDate) ?? 999) <= 0);
+  if (overdue.length) {
+    alerts.push(`<div class="alert-box alert-danger"><span>⏰</span><div><strong>${overdue.length} چک سررسید امروز یا معوق</strong> به جمع ${fmtCurrency(sum(overdue))} نیاز به پیگیری دارد.</div></div>`);
+  }
+  if (bounced.length) {
+    alerts.push(`<div class="alert-box alert-danger"><span>⚠️</span><div><strong>${bounced.length} چک برگشتی</strong> به جمع ${fmtCurrency(sum(bounced))} در سیستم ثبت شده است.</div></div>`);
+  }
+  document.getElementById('dashAlerts').innerHTML = alerts.join('');
+
+  // سررسیدهای نزدیک
+  const upcoming = active
+    .map(c => ({ ...c, diff: JALALI.diffDays(today, c.dueDate) ?? 999 }))
+    .filter(c => c.diff <= 10)
+    .sort((a, b) => a.diff - b.diff);
+
+  document.getElementById('upcomingList').innerHTML = upcoming.length
+    ? upcoming.slice(0, 8).map(c => {
+        const tag = c.diff < 0 ? `<span class="badge b-bounced">${Math.abs(c.diff)} روز گذشته</span>`
+                  : c.diff === 0 ? `<span class="badge b-bank">سررسید امروز</span>`
+                  : `<span class="badge b-pending">${c.diff} روز مانده</span>`;
+        return `<div class="check-card ${STATUS_INFO[c.status].card}" style="cursor:pointer;" onclick="openCheckModal('${c.id}')">
+          <div class="check-top">
+            <div><strong>${fmtCurrency(c.amount)}</strong> <span style="font-size:12px;color:var(--text-muted);">(${esc(c.bank || 'بانک نامشخص')})</span></div>
+            ${tag}
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+            سررسید: <strong style="color:var(--text);">${esc(c.dueDate)}</strong> | مشتری: ${esc(c.client)} | صاحب حساب: ${esc(c.accountHolder || '-')}
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="hint" style="padding:14px 0;text-align:center;">چک سررسید نزدیکی در ۱۰ روز آینده ندارید.</div>';
+
+  // یادآور ثبت صیاد چک‌های کاغذی
+  const unreg = DB.checks.filter(c => c.type === 'paper' && !c.sayyadRegistered && c.status !== 'passed' && c.status !== 'spent');
+  document.getElementById('unregSayyadList').innerHTML = unreg.length
+    ? unreg.slice(0, 8).map(c => `
+        <div class="check-card" style="border-right-color:var(--warn);">
+          <div class="check-top">
+            <div><strong>${fmtCurrency(c.amount)}</strong> — سررسید ${esc(c.dueDate)}</div>
+            <button class="btn btn-sm btn-success" onclick="markSayyadDone('${c.id}')">✓ ثبت شد در صیاد</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+            شناسه صیادی: <strong style="color:var(--text);direction:ltr;display:inline-block;">${esc(c.sayyadId || 'وارد نشده')}</strong> | مشتری: ${esc(c.client)}
+          </div>
+        </div>`).join('')
+    : '<div class="alert-box alert-success" style="margin:0;"><span>✅</span><div>تمام چک‌های کاغذی فعال در سامانه صیاد ثبت شده‌اند.</div></div>';
+}
+
+function markSayyadDone(id) {
+  const c = DB.checks.find(x => x.id === id);
+  if (!c) return;
+  c.sayyadRegistered = true;
+  saveDB();
+  showToast('وضعیت ثبت صیاد به «ثبت شده» تغییر یافت.');
+  if (currentTab === 'dashboard') renderDashboard();
+  if (currentTab === 'checks') renderChecks();
+}
+
+/* =========================================================
+   ۷. اسکونت و راس‌گیر دسته‌ای + تکرار چک ماه بعد
+   ========================================================= */
+let batchRows = [];
+
+function createEmptyRow(overrides = {}) {
+  return {
+    rowId: uid(),
+    type: overrides.type || 'paper',
+    amount: overrides.amount || '',
+    dueDate: overrides.dueDate || JALALI.addMonths(JALALI.today(), 1),
+    sayyadId: overrides.sayyadId || '',
+    serial: overrides.serial || '',
+    bank: overrides.bank || '',
+    accountHolder: overrides.accountHolder || '',
+    sayyadRegistered: overrides.sayyadRegistered ?? false
+  };
+}
+
+function initDiscountForm() {
+  document.getElementById('discBaseDate').value = JALALI.today();
+  if (!batchRows.length) batchRows = [createEmptyRow()];
+  renderBatchRows();
+  recalcDiscount();
+}
+
+function resetDiscountForm() {
+  document.getElementById('discClient').value = '';
+  document.getElementById('discNote').value = '';
+  document.getElementById('discBaseDate').value = JALALI.today();
+  batchRows = [createEmptyRow()];
+  renderBatchRows();
+  recalcDiscount();
+}
+
+function addBatchRow() {
+  const last = batchRows[batchRows.length - 1];
+  batchRows.push(createEmptyRow({
+    bank: last ? last.bank : '',
+    accountHolder: last ? last.accountHolder : '',
+    type: last ? last.type : 'paper'
+  }));
+  renderBatchRows();
+  recalcDiscount();
+}
+
+function repeatLastRowNextMonth() {
+  const last = batchRows[batchRows.length - 1];
+  if (!last) { addBatchRow(); return; }
+  const nextDate = JALALI.addMonths(last.dueDate || JALALI.today(), 1);
+  batchRows.push(createEmptyRow({
+    type: last.type,
+    amount: last.amount,
+    dueDate: nextDate,
+    bank: last.bank,
+    accountHolder: last.accountHolder,
+    sayyadRegistered: last.type === 'electronic'
+  }));
+  renderBatchRows();
+  recalcDiscount();
+  showToast(`ردیف جدید برای سررسید ${nextDate} اضافه شد.`);
+}
+
+function removeBatchRow(rowId) {
+  if (batchRows.length === 1) {
+    batchRows = [createEmptyRow()];
+  } else {
+    batchRows = batchRows.filter(r => r.rowId !== rowId);
+  }
+  renderBatchRows();
+  recalcDiscount();
+}
+
+function updateBatchField(rowId, key, val) {
+  const row = batchRows.find(r => r.rowId === rowId);
+  if (!row) return;
+  if (key === 'amount') {
+    const num = parseMoney(val);
+    row.amount = num ? String(num) : '';
+    const inp = document.getElementById(`br-amt-${rowId}`);
+    if (inp) inp.value = num ? fmtMoney(num) : '';
+    const wEl = document.getElementById(`br-words-${rowId}`);
+    if (wEl) wEl.textContent = num ? numToPersianWords(num) : '';
+  } else if (key === 'sayyadId') {
+    row.sayyadId = toEnDigits(val).replace(/\D/g, '').slice(0, 16);
+    const inp = document.getElementById(`br-say-${rowId}`);
+    if (inp) inp.value = row.sayyadId;
+  } else if (key === 'type') {
+    row.type = val;
+    if (val === 'electronic') row.sayyadRegistered = true;
+    renderBatchRows();
+  } else {
+    row[key] = val;
+  }
+  validateBatchRowUI(rowId);
+  recalcDiscount();
+}
+
+function getRowWarnings(row) {
+  const warns = [];
+  if (row.sayyadId) {
+    if (row.sayyadId.length !== 16) {
+      warns.push(`<span class="badge b-bank">شناسه صیادی باید ۱۶ رقم باشد (${row.sayyadId.length}/16)</span>`);
+    } else {
+      const existsDB = DB.checks.some(c => c.sayyadId === row.sayyadId);
+      const dupInBatch = batchRows.filter(r => r.sayyadId === row.sayyadId).length > 1;
+      if (existsDB) warns.push(`<span class="badge b-bounced">⚠️ چک تکراری! این شناسه صیادی قبلاً ثبت شده است</span>`);
+      if (dupInBatch) warns.push(`<span class="badge b-bounced">⚠️ شناسه صیادی تکراری در همین لیست</span>`);
+    }
+  }
+  const holder = (row.accountHolder || '').trim();
+  if (holder) {
+    const badMap = getBadHoldersMap();
+    if (badMap[holder] && badMap[holder].bounced > 0) {
+      warns.push(`<span class="badge b-bounced">🚨 هشدار بدحساب! «${esc(holder)}» سابقه ${badMap[holder].bounced} چک برگشتی دارد</span>`);
+    }
+  }
+  return warns;
+}
+
+function validateBatchRowUI(rowId) {
+  const row = batchRows.find(r => r.rowId === rowId);
+  const el = document.getElementById(`br-warn-${rowId}`);
+  if (row && el) el.innerHTML = getRowWarnings(row).join('');
+}
+
+function renderBatchRows() {
+  document.getElementById('batchCountLabel').textContent = batchRows.length;
+  const cont = document.getElementById('batchRowsContainer');
+  cont.innerHTML = batchRows.map((row, idx) => `
+    <div class="batch-row">
+      <div class="batch-row-head">
+        <span class="batch-row-num">چک شماره ${idx + 1}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select style="min-height:32px;padding:3px 8px;font-size:12px;width:auto;" onchange="updateBatchField('${row.rowId}','type',this.value)">
+            <option value="paper" ${row.type==='paper'?'selected':''}>چک کاغذی</option>
+            <option value="electronic" ${row.type==='electronic'?'selected':''}>چک الکترونیک</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-danger" onclick="removeBatchRow('${row.rowId}')">حذف</button>
+        </div>
+      </div>
+
+      <div class="row-grid">
+        <div class="field">
+          <label>مبلغ چک (${DB.settings.currency}) *</label>
+          <input id="br-amt-${row.rowId}" type="text" inputmode="numeric" class="ltr-input"
+            value="${row.amount ? fmtMoney(row.amount) : ''}" placeholder="مثلاً 50,000,000"
+            oninput="updateBatchField('${row.rowId}','amount',this.value)">
+          <div class="words-hint" id="br-words-${row.rowId}">${row.amount ? numToPersianWords(row.amount) : ''}</div>
+        </div>
+
+        <div class="field">
+          <label>تاریخ سررسید (شمسی) *</label>
+          <div class="input-with-btn">
+            <input id="br-date-${row.rowId}" type="text" class="ltr-input" value="${esc(row.dueDate)}"
+              placeholder="1405/10/15"
+              oninput="autoFormatDateInput(this); updateBatchField('${row.rowId}','dueDate',this.value)">
+            <button type="button" class="btn btn-icon" onclick="openDatePicker('br-date-${row.rowId}', (d)=>updateBatchField('${row.rowId}','dueDate',d))">📅</button>
+          </div>
+          <div class="hint" id="br-days-${row.rowId}"></div>
+        </div>
+
+        <div class="field">
+          <label>شناسه ۱۶ رقمی صیادی</label>
+          <input id="br-say-${row.rowId}" type="text" inputmode="numeric" maxlength="16" class="ltr-input"
+            value="${esc(row.sayyadId)}" placeholder="16 رقم بدون فاصله"
+            oninput="updateBatchField('${row.rowId}','sayyadId',this.value)">
+        </div>
+
+        <div class="field">
+          <label>نام صاحب حساب (صادرکننده چک)</label>
+          <input type="text" list="holdersDatalist" value="${esc(row.accountHolder)}"
+            placeholder="برای تشخیص بدحساب‌ها"
+            oninput="updateBatchField('${row.rowId}','accountHolder',this.value)">
+        </div>
+
+        <div class="field">
+          <label>نام بانک</label>
+          <input type="text" list="banksDatalist" value="${esc(row.bank)}" placeholder="مثلاً ملت"
+            oninput="updateBatchField('${row.rowId}','bank',this.value)">
+        </div>
+
+        <div class="field">
+          <label>سریال چک / وضعیت ثبت صیاد</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" class="ltr-input" value="${esc(row.serial)}" placeholder="سریال (اختیاری)" style="flex:1;"
+              oninput="updateBatchField('${row.rowId}','serial',this.value)">
+            ${row.type === 'paper' ? `
+              <label style="display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap;cursor:pointer;">
+                <input type="checkbox" style="width:18px;height:18px;min-height:auto;" ${row.sayyadRegistered?'checked':''}
+                  onchange="updateBatchField('${row.rowId}','sayyadRegistered',this.checked)">
+                ثبت صیاد
+              </label>` : `<span class="badge b-elec">الکترونیک</span>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="row-warnings" id="br-warn-${row.rowId}">${getRowWarnings(row).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function computeDiscountSummary() {
+  const baseDate = document.getElementById('discBaseDate').value || JALALI.today();
+  const rate = Math.max(0, parseFloat(document.getElementById('discRate').value) || 0);
+  const mode = document.getElementById('discRateMode').value;
+
+  let totalAmount = 0;
+  let weightedSum = 0;
+  let validRows = 0;
+
+  batchRows.forEach(row => {
+    const amt = parseMoney(row.amount);
+    const days = JALALI.diffDays(baseDate, row.dueDate);
+    const dayHint = document.getElementById(`br-days-${row.rowId}`);
+    if (dayHint) {
+      dayHint.textContent = days === null ? 'فرمت تاریخ نامعتبر' : (days >= 0 ? `${days} روز تا سررسید` : `${Math.abs(days)} روز گذشته از مبنا`);
+    }
+    if (amt > 0 && days !== null) {
+      totalAmount += amt;
+      weightedSum += amt * Math.max(0, days);
+      validRows++;
+    }
+  });
+
+  const avgDays = totalAmount > 0 ? (weightedSum / totalAmount) : 0;
+  const rasDate = totalAmount > 0 ? JALALI.addDays(baseDate, Math.round(avgDays)) : '-';
+  let fee = 0;
+  if (mode === 'monthly') fee = Math.round(totalAmount * (rate / 100) * (avgDays / 30));
+  else if (mode === 'daily') fee = Math.round(totalAmount * (rate / 100) * avgDays);
+  else fee = Math.round(totalAmount * (rate / 100));
+
+  const netPayable = Math.max(0, totalAmount - fee);
+  const effPct = totalAmount > 0 ? ((fee / totalAmount) * 100).toFixed(2) : '0.00';
+
+  return { baseDate, rate, mode, totalAmount, avgDays, rasDate, fee, netPayable, effPct, validRows };
+}
+
+function recalcDiscount() {
+  const s = computeDiscountSummary();
+  document.getElementById('rasTotal').textContent = fmtCurrency(s.totalAmount);
+  document.getElementById('rasTotalWords').textContent = numToPersianWords(s.totalAmount);
+  document.getElementById('rasDays').textContent = `${s.avgDays.toFixed(1)} روز`;
+  document.getElementById('rasDate').textContent = s.rasDate !== '-' ? `تاریخ راس: ${s.rasDate}` : '-';
+  document.getElementById('rasFee').textContent = fmtCurrency(s.fee);
+  document.getElementById('rasEffPct').textContent = `${s.effPct}% از کل مبلغ`;
+  document.getElementById('rasNet').textContent = fmtCurrency(s.netPayable);
+  document.getElementById('rasNetWords').textContent = numToPersianWords(s.netPayable);
+}
+
+function buildReceiptText(dealObj, checksArr) {
+  const modeTxt = dealObj.rateMode === 'monthly' ? 'ماهانه' : dealObj.rateMode === 'daily' ? 'روزانه' : 'ثابت';
+  const lines = [
+    `📄 رسید معامله اسکونت چک (چک‌یار)`,
+    `━━━━━━━━━━━━━━━━━━`,
+    `👤 مشتری: ${dealObj.client}`,
+    `📅 تاریخ مبنا: ${dealObj.baseDate}`,
+    `🔢 تعداد چک: ${checksArr.length} فقره`,
+    ``,
+    `📋 فهرست چک‌ها:`
+  ];
+  checksArr.forEach((c, i) => {
+    const t = c.type === 'electronic' ? 'الکترونیک' : 'کاغذی';
+    lines.push(`${i+1}. ${fmtCurrency(c.amount)} | سررسید ${c.dueDate} | ${c.bank || 'بانک نامشخص'} (${t})${c.sayyadId ? ' | صیاد: ' + c.sayyadId : ''}`);
+  });
+  lines.push(
+    `━━━━━━━━━━━━━━━━━━`,
+    `💰 جمع کل چک‌ها: ${fmtCurrency(dealObj.totalAmount)}`,
+    `⏱ راس وزنی: ${Number(dealObj.avgDays).toFixed(1)} روز (تاریخ راس: ${dealObj.rasDate})`,
+    `📉 کارمزد (${dealObj.rate}% ${modeTxt}): ${fmtCurrency(dealObj.feeAmount)}`,
+    `✅ خالص نقد پرداختی: ${fmtCurrency(dealObj.netPayable)}`,
+    `(${numToPersianWords(dealObj.netPayable)})`
+  );
+  if (dealObj.note) lines.push(`📝 توضیحات: ${dealObj.note}`);
+  return lines.join('\n');
+}
+
+function previewCurrentReceipt() {
+  const client = document.getElementById('discClient').value.trim() || 'مشتری';
+  const s = computeDiscountSummary();
+  const validChecks = batchRows.filter(r => parseMoney(r.amount) > 0 && JALALI.parse(r.dueDate))
+    .map(r => ({ ...r, amount: parseMoney(r.amount) }));
+  if (!validChecks.length) { showToast('حداقل یک چک با مبلغ و تاریخ معتبر وارد کنید.'); return; }
+  const txt = buildReceiptText({
+    client, baseDate: s.baseDate, rate: s.rate, rateMode: s.mode,
+    totalAmount: s.totalAmount, avgDays: s.avgDays, rasDate: s.rasDate,
+    feeAmount: s.fee, netPayable: s.netPayable, note: document.getElementById('discNote').value.trim()
+  }, validChecks);
+  openReceiptModal(txt);
+}
+
+function saveDiscountDeal(openReceiptAfter) {
+  const client = document.getElementById('discClient').value.trim();
+  if (!client) { showToast('لطفاً نام مشتری (ارائه‌دهنده چک) را وارد کنید.'); document.getElementById('discClient').focus(); return; }
+
+  const s = computeDiscountSummary();
+  if (!JALALI.parse(s.baseDate)) { showToast('تاریخ مبنای راس‌گیری نامعتبر است.'); return; }
+
+  const prepared = [];
+  for (let i = 0; i < batchRows.length; i++) {
+    const r = batchRows[i];
+    const amt = parseMoney(r.amount);
+    if (!amt || !JALALI.parse(r.dueDate)) {
+      showToast(`اطلاعات مبلغ یا تاریخ چک شماره ${i + 1} ناقص است.`);
+      return;
+    }
+    if (r.sayyadId && r.sayyadId.length !== 16) {
+      if (!confirm(`شناسه صیادی چک شماره ${i + 1} دقیقاً ۱۶ رقم نیست (${r.sayyadId.length} رقم). آیا مایل به ثبت هستید؟`)) return;
+    }
+    if (r.sayyadId && DB.checks.some(c => c.sayyadId === r.sayyadId)) {
+      if (!confirm(`هشدار: شناسه صیادی ${r.sayyadId} (چک شماره ${i + 1}) قبلاً در سیستم ثبت شده است! با این حال ثبت شود؟`)) return;
+    }
+    prepared.push({ ...r, amount: amt });
+  }
+
+  const dealId = uid();
+  const createdAt = Date.now();
+  const checkIds = [];
+
+  prepared.forEach(r => {
+    const cid = uid();
+    checkIds.push(cid);
+    DB.checks.push({
+      id: cid,
+      dealId: s.rate > 0 || prepared.length > 1 ? dealId : null,
+      type: r.type,
+      amount: r.amount,
+      dueDate: r.dueDate,
+      sayyadId: r.sayyadId || '',
+      serial: r.serial || '',
+      bank: r.bank.trim(),
+      client,
+      accountHolder: r.accountHolder.trim() || client,
+      sayyadRegistered: r.type === 'electronic' ? true : !!r.sayyadRegistered,
+      status: 'pending',
+      bankDepositedTo: '',
+      statusDate: '',
+      spentTo: '',
+      note: document.getElementById('discNote').value.trim(),
+      createdAt
+    });
+  });
+
+  const dealObj = {
+    id: dealId,
+    client,
+    baseDate: s.baseDate,
+    rate: s.rate,
+    rateMode: s.mode,
+    totalAmount: s.totalAmount,
+    avgDays: Number(s.avgDays.toFixed(2)),
+    rasDate: s.rasDate,
+    feeAmount: s.fee,
+    netPayable: s.netPayable,
+    checkIds,
+    note: document.getElementById('discNote').value.trim(),
+    createdAt
+  };
+  DB.deals.unshift(dealObj);
+  saveDB();
+
+  const receiptTxt = buildReceiptText(dealObj, prepared);
+  showToast(`${prepared.length} فقره چک و معامله با موفقیت ثبت شد.`);
+  resetDiscountForm();
+  renderArchive();
+  if (openReceiptAfter) openReceiptModal(receiptTxt);
+}
+
+function switchDiscountSub(sub) {
+  document.getElementById('subDiscNewBtn').classList.toggle('active', sub === 'new');
+  document.getElementById('subDiscArchiveBtn').classList.toggle('active', sub === 'archive');
+  document.getElementById('discountNewWrap').style.display = sub === 'new' ? 'block' : 'none';
+  document.getElementById('discountArchiveWrap').style.display = sub === 'archive' ? 'block' : 'none';
+  if (sub === 'archive') renderArchive();
+}
+
+function renderArchive() {
+  document.getElementById('archiveCountBadge').textContent = DB.deals.length;
+  const q = (document.getElementById('archiveSearch').value || '').trim().toLowerCase();
+  const list = DB.deals.filter(d => !q || d.client.toLowerCase().includes(q) || (d.baseDate || '').includes(q));
+  const cont = document.getElementById('archiveList');
+
+  if (!list.length) {
+    cont.innerHTML = '<div class="hint" style="padding:20px;text-align:center;">هنوز معامله اسکونتی ثبت نشده است.</div>';
+    return;
+  }
+  cont.innerHTML = list.map(d => {
+    const dealChecks = DB.checks.filter(c => d.checkIds.includes(c.id));
+    return `
+      <div class="check-card" style="border-right-color:var(--accent);">
+        <div class="check-top">
+          <div>
+            <strong>${esc(d.client)}</strong>
+            <span class="badge b-paper">${dealChecks.length} چک</span>
+            <span style="font-size:12px;color:var(--text-muted);margin-right:6px;">مبنا: ${esc(d.baseDate)}</span>
+          </div>
+          <div style="font-weight:800;color:var(--success);">نقد پرداختی: ${fmtCurrency(d.netPayable)}</div>
+        </div>
+        <div class="check-meta">
+          <div>جمع چک‌ها: <strong>${fmtCurrency(d.totalAmount)}</strong></div>
+          <div>کارمزد (${d.rate}%): <strong style="color:var(--danger);">${fmtCurrency(d.feeAmount)}</strong></div>
+          <div>راس وزنی: <strong>${Number(d.avgDays).toFixed(1)} روز (${esc(d.rasDate)})</strong></div>
+          ${d.note ? `<div>توضیحات: <strong>${esc(d.note)}</strong></div>` : ''}
+        </div>
+        <div class="check-actions">
+          <button class="btn btn-sm btn-primary" onclick="reopenDealReceipt('${d.id}')">رسید واتساپ</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteDeal('${d.id}')">حذف معامله</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function reopenDealReceipt(dealId) {
+  const d = DB.deals.find(x => x.id === dealId);
+  if (!d) return;
+  const dealChecks = DB.checks.filter(c => d.checkIds.includes(c.id));
+  openReceiptModal(buildReceiptText(d, dealChecks));
+}
+
+function deleteDeal(dealId) {
+  const d = DB.deals.find(x => x.id === dealId);
+  if (!d) return;
+  const alsoChecks = confirm('آیا چک‌های زیرمجموعه این معامله هم از لیست چک‌ها حذف شوند؟\n(تأیید = حذف معامله و چک‌ها | انصراف = فقط حذف رکورد معامله یا لغو)');
+  if (alsoChecks) {
+    DB.checks = DB.checks.filter(c => !d.checkIds.includes(c.id));
+    DB.deals = DB.deals.filter(x => x.id !== dealId);
+    saveDB(); renderArchive(); showToast('معامله و چک‌های آن حذف شدند.');
+  } else if (confirm('فقط رکورد معامله از آرشیو حذف شود و چک‌ها باقی بمانند؟')) {
+    DB.deals = DB.deals.filter(x => x.id !== dealId);
+    saveDB(); renderArchive(); showToast('رکورد معامله حذف شد.');
+  }
+}
+
+/* رسید متنی */
+function openReceiptModal(text) {
+  document.getElementById('receiptText').textContent = text;
+  openModal('receiptModal');
+}
+function copyReceipt() {
+  const txt = document.getElementById('receiptText').textContent;
+  navigator.clipboard?.writeText(txt).then(() => showToast('متن رسید کپی شد.')).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove(); showToast('متن رسید کپی شد.');
+  });
+}
+function shareReceipt(mode) {
+  const txt = document.getElementById('receiptText').textContent;
+  if (mode === 'whatsapp') {
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+  } else if (navigator.share) {
+    navigator.share({ title: 'رسید اسکونت چک‌یار', text: txt }).catch(() => {});
+  } else {
+    copyReceipt();
+  }
+}
+
+/* =========================================================
+   ۸. مدیریت کامل چک‌ها (فیلتر، چرخه وضعیت، ویرایش، حذف)
+   ========================================================= */
+function setStatusFilter(st) {
+  statusFilter = st;
+  document.querySelectorAll('#statusPills .pill').forEach(p => p.classList.toggle('active', p.dataset.st === st));
+  renderChecks();
+}
+
+function renderChecks() {
+  const q = toEnDigits(document.getElementById('checkSearch').value || '').trim().toLowerCase();
+  const typeF = document.getElementById('checkTypeFilter').value;
+  const sort = document.getElementById('checkSort').value;
+  const badMap = getBadHoldersMap();
+
+  let list = DB.checks.filter(c => {
+    if (typeF !== 'all' && c.type !== typeF) return false;
+    if (statusFilter === 'unreg_sayyad') {
+      if (!(c.type === 'paper' && !c.sayyadRegistered)) return false;
+    } else if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+    if (q) {
+      const hay = `${c.sayyadId} ${c.serial} ${c.client} ${c.accountHolder} ${c.bank} ${c.spentTo} ${c.dueDate} ${c.note}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sort === 'due_asc') return (a.dueDate || '').localeCompare(b.dueDate || '');
+    if (sort === 'due_desc') return (b.dueDate || '').localeCompare(a.dueDate || '');
+    if (sort === 'amt_desc') return (b.amount || 0) - (a.amount || 0);
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+
+  const sumAmt = list.reduce((acc, c) => acc + (Number(c.amount) || 0), 0);
+  document.getElementById('checksSummaryBar').innerHTML = `<span>نمایش <strong>${list.length}</strong> فقره چک</span><span>جمع مبلغ فیلترشده: <strong style="color:var(--text);">${fmtCurrency(sumAmt)}</strong></span>`;
+
+  const cont = document.getElementById('checksList');
+  if (!list.length) {
+    cont.innerHTML = '<div class="hint" style="padding:24px;text-align:center;">چکی با این مشخصات یافت نشد.</div>';
+    return;
+  }
+
+  cont.innerHTML = list.map(c => {
+    const st = STATUS_INFO[c.status] || STATUS_INFO.pending;
+    const isBad = badMap[c.accountHolder] && badMap[c.accountHolder].bounced > 0;
+    return `
+      <div class="check-card ${st.card}">
+        <div class="check-top">
+          <div>
+            <span class="check-amount">${fmtCurrency(c.amount)}</span>
+            <span class="badge ${c.type==='electronic'?'b-elec':'b-paper'}" style="margin-right:6px;">${c.type==='electronic'?'الکترونیک':'کاغذی'}</span>
+            ${c.type==='paper' && !c.sayyadRegistered ? '<span class="badge b-bank">صیاد ثبت‌نشده</span>' : ''}
+          </div>
+          <span class="badge ${st.cls}">${st.label}</span>
+        </div>
+
+        <div class="check-meta">
+          <div>سررسید: <strong>${esc(c.dueDate)}</strong></div>
+          <div>مشتری (از کی گرفتم): <strong>${esc(c.client)}</strong></div>
+          <div>صاحب حساب: <strong>${esc(c.accountHolder || '-')}</strong> ${isBad ? '<span class="badge b-bounced">بدحساب</span>' : ''}</div>
+          <div>بانک: <strong>${esc(c.bank || '-')}</strong></div>
+          <div>صیادی: <strong style="direction:ltr;display:inline-block;">${esc(c.sayyadId || '-')}</strong></div>
+          ${c.status === 'spent' ? `<div>خرج شده به: <strong style="color:var(--purple);">${esc(c.spentTo || '-')}</strong> (${esc(c.statusDate || '-')})</div>` : ''}
+          ${c.status === 'bank' || c.bankDepositedTo ? `<div>بانک واگذاری: <strong>${esc(c.bankDepositedTo || '-')}</strong> (${esc(c.statusDate || '-')})</div>` : ''}
+        </div>
+
+        <div class="check-actions">
+          <button class="btn btn-sm btn-primary" onclick="openCheckModal('${c.id}')">تغییر وضعیت / ویرایش</button>
+          ${c.type==='paper' && !c.sayyadRegistered ? `<button class="btn btn-sm btn-success" onclick="markSayyadDone('${c.id}')">✓ ثبت شد در صیاد</button>` : ''}
+          <button class="btn btn-sm btn-danger" onclick="deleteCheck('${c.id}')">حذف چک</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openCheckModal(id) {
+  const c = DB.checks.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('checkModalTitle').textContent = `مدیریت چک ${fmtCurrency(c.amount)}`;
+  document.getElementById('checkModalBody').innerHTML = `
+    <div class="grid-2">
+      <div class="field">
+        <label>وضعیت فعلی چک</label>
+        <select id="cmStatus" onchange="toggleCheckModalExtra()">
+          <option value="pending" ${c.status==='pending'?'selected':''}>در جریان (نزد صندوق)</option>
+          <option value="bank" ${c.status==='bank'?'selected':''}>واگذار به بانک (در شرف وصول)</option>
+          <option value="passed" ${c.status==='passed'?'selected':''}>پاس شده (وصول شد)</option>
+          <option value="bounced" ${c.status==='bounced'?'selected':''}>برگشتی (عدم موجودی/کسری)</option>
+          <option value="spent" ${c.status==='spent'?'selected':''}>خرج شده (واگذار به غیر)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>تاریخ تغییر وضعیت / واگذاری</label>
+        <div class="input-with-btn">
+          <input type="text" id="cmStatusDate" class="ltr-input" value="${esc(c.statusDate || JALALI.today())}" oninput="autoFormatDateInput(this)">
+          <button type="button" class="btn btn-icon" onclick="openDatePicker('cmStatusDate')">📅</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" id="cmSpentWrap" style="display:${c.status==='spent'?'flex':'none'};">
+      <label>خرج شده به چه کسی؟ (نام گیرنده)</label>
+      <input type="text" id="cmSpentTo" value="${esc(c.spentTo || '')}" placeholder="نام شخص یا شرکت گیرنده چک">
+    </div>
+
+    <div class="field" id="cmBankWrap" style="display:${(c.status==='bank'||c.status==='passed'||c.status==='bounced')?'flex':'none'};">
+      <label>واگذار شده به حساب / بانک (نتیجه خواباندن به حساب)</label>
+      <input type="text" id="cmBankDep" value="${esc(c.bankDepositedTo || '')}" placeholder="مثلاً: حساب ملت شعبه مرکزی - برگشت خورد">
+    </div>
+
+    <hr style="border:none;border-top:1px dashed var(--border);margin:12px 0;">
+
+    <div class="grid-2">
+      <div class="field">
+        <label>مبلغ (${DB.settings.currency})</label>
+        <input type="text" id="cmAmount" inputmode="numeric" class="ltr-input" value="${fmtMoney(c.amount)}"
+          oninput="this.value=parseMoney(this.value)?fmtMoney(parseMoney(this.value)):''">
+      </div>
+      <div class="field">
+        <label>تاریخ سررسید</label>
+        <div class="input-with-btn">
+          <input type="text" id="cmDue" class="ltr-input" value="${esc(c.dueDate)}" oninput="autoFormatDateInput(this)">
+          <button type="button" class="btn btn-icon" onclick="openDatePicker('cmDue')">📅</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>مشتری (از کی گرفتم)</label>
+        <input type="text" id="cmClient" list="clientsDatalist" value="${esc(c.client)}">
+      </div>
+      <div class="field">
+        <label>صاحب حساب چک</label>
+        <input type="text" id="cmHolder" list="holdersDatalist" value="${esc(c.accountHolder || '')}">
+      </div>
+      <div class="field">
+        <label>شناسه ۱۶ رقمی صیادی</label>
+        <input type="text" id="cmSayyad" maxlength="16" class="ltr-input" value="${esc(c.sayyadId || '')}"
+          oninput="this.value=toEnDigits(this.value).replace(/\\D/g,'').slice(0,16)">
+      </div>
+      <div class="field">
+        <label>نام بانک / نوع چک</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="cmBank" list="banksDatalist" value="${esc(c.bank || '')}" style="flex:1;">
+          <select id="cmType" style="width:110px;">
+            <option value="paper" ${c.type==='paper'?'selected':''}>کاغذی</option>
+            <option value="electronic" ${c.type==='electronic'?'selected':''}>الکترونیک</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label style="justify-content:flex-start;gap:8px;cursor:pointer;">
+        <input type="checkbox" id="cmSayyadReg" style="width:18px;height:18px;min-height:auto;" ${c.sayyadRegistered?'checked':''}>
+        این چک در سامانه صیاد ثبت و تأیید شده است
+      </label>
+    </div>
+
+    <div class="field">
+      <label>یادداشت</label>
+      <textarea id="cmNote" rows="2">${esc(c.note || '')}</textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveCheckModal('${c.id}')">ذخیره تغییرات</button>
+      <button class="btn btn-danger" onclick="closeModal('checkModal'); deleteCheck('${c.id}')">حذف چک</button>
+    </div>
+  `;
+  openModal('checkModal');
+}
+
+function toggleCheckModalExtra() {
+  const st = document.getElementById('cmStatus').value;
+  document.getElementById('cmSpentWrap').style.display = st === 'spent' ? 'flex' : 'none';
+  document.getElementById('cmBankWrap').style.display = (st === 'bank' || st === 'passed' || st === 'bounced') ? 'flex' : 'none';
+}
+
+function saveCheckModal(id) {
+  const c = DB.checks.find(x => x.id === id);
+  if (!c) return;
+  const amt = parseMoney(document.getElementById('cmAmount').value);
+  const due = document.getElementById('cmDue').value.trim();
+  if (!amt || !JALALI.parse(due)) { showToast('مبلغ یا تاریخ سررسید نامعتبر است.'); return; }
+
+  c.status = document.getElementById('cmStatus').value;
+  c.statusDate = document.getElementById('cmStatusDate').value.trim();
+  c.spentTo = document.getElementById('cmSpentTo').value.trim();
+  c.bankDepositedTo = document.getElementById('cmBankDep').value.trim();
+  c.amount = amt;
+  c.dueDate = due;
+  c.client = document.getElementById('cmClient').value.trim() || c.client;
+  c.accountHolder = document.getElementById('cmHolder').value.trim();
+  c.sayyadId = document.getElementById('cmSayyad').value.trim();
+  c.bank = document.getElementById('cmBank').value.trim();
+  c.type = document.getElementById('cmType').value;
+  c.sayyadRegistered = c.type === 'electronic' ? true : document.getElementById('cmSayyadReg').checked;
+  c.note = document.getElementById('cmNote').value.trim();
+
+  saveDB();
+  closeModal('checkModal');
+  showToast('تغییرات چک ذخیره شد.');
+  if (currentTab === 'dashboard') renderDashboard();
+  if (currentTab === 'checks') renderChecks();
+  if (currentTab === 'people') renderPeople();
+}
+
+function deleteCheck(id) {
+  if (!confirm('آیا از حذف کامل این چک مطمئن هستید؟')) return;
+  DB.checks = DB.checks.filter(c => c.id !== id);
+  saveDB();
+  showToast('چک حذف شد.');
+  if (currentTab === 'dashboard') renderDashboard();
+  if (currentTab === 'checks') renderChecks();
+  if (currentTab === 'people') renderPeople();
+}
+
+/* =========================================================
+   ۹. اشخاص (مشتریان) و صاحبان حساب (بدحساب‌ها)
+   ========================================================= */
+function switchPeopleSub(sub) {
+  peopleSubTab = sub;
+  document.getElementById('subPeopleClientsBtn').classList.toggle('active', sub === 'clients');
+  document.getElementById('subPeopleHoldersBtn').classList.toggle('active', sub === 'holders');
+  document.getElementById('peopleListTitle').textContent = sub === 'clients' ? 'حساب مجزای مشتریان (ارائه‌دهندگان چک)' : 'فهرست صاحبان حساب چک‌ها (تشخیص بدحساب‌ها)';
+  renderPeople();
+}
+
+function renderPeople() {
+  const q = (document.getElementById('peopleSearch').value || '').trim().toLowerCase();
+  const field = peopleSubTab === 'clients' ? 'client' : 'accountHolder';
+  const groups = {};
+
+  DB.checks.forEach(c => {
+    const name = (c[field] || '').trim();
+    if (!name) return;
+    if (!groups[name]) groups[name] = { name, checks: [], total: 0, active: 0, passed: 0, bounced: 0, bouncedSum: 0 };
+    const g = groups[name];
+    g.checks.push(c);
+    g.total += Number(c.amount) || 0;
+    if (c.status === 'pending' || c.status === 'bank') g.active += Number(c.amount) || 0;
+    if (c.status === 'passed') g.passed++;
+    if (c.status === 'bounced') { g.bounced++; g.bouncedSum += Number(c.amount) || 0; }
+  });
+
+  let arr = Object.values(groups).filter(g => !q || g.name.toLowerCase().includes(q));
+  // بدحساب‌ها در تب صاحبان حساب بالاتر نمایش داده شوند
+  arr.sort((a, b) => (b.bounced - a.bounced) || (b.total - a.total));
+
+  const cont = document.getElementById('peopleList');
+  if (!arr.length) {
+    cont.innerHTML = '<div class="hint" style="padding:20px;text-align:center;">موردی ثبت نشده است.</div>';
+    return;
+  }
+
+  cont.innerHTML = arr.map(g => {
+    const dealsCount = peopleSubTab === 'clients' ? DB.deals.filter(d => d.client === g.name).length : 0;
+    return `
+      <div class="check-card ${g.bounced > 0 ? 'st-bounced' : 'st-passed'}" style="cursor:pointer;" onclick="openPersonDetail('${esc(g.name)}','${peopleSubTab}')">
+        <div class="check-top">
+          <div>
+            <strong style="font-size:15px;">${esc(g.name)}</strong>
+            ${g.bounced > 0 ? `<span class="badge b-bounced">🚨 بدحساب (${g.bounced} برگشتی)</span>` : '<span class="badge b-passed">خوش‌حساب</span>'}
+          </div>
+          <span style="font-weight:800;">${fmtCurrency(g.total)}</span>
+        </div>
+        <div class="check-meta">
+          <div>تعداد کل چک‌ها: <strong>${g.checks.length} فقره</strong></div>
+          <div>در جریان فعلی: <strong style="color:var(--info);">${fmtCurrency(g.active)}</strong></div>
+          <div>پاس شده: <strong style="color:var(--success);">${g.passed} فقره</strong></div>
+          ${dealsCount ? `<div>معاملات اسکونت: <strong>${dealsCount} معامله</strong></div>` : ''}
+          ${g.bounced > 0 ? `<div>جمع برگشتی: <strong style="color:var(--danger);">${fmtCurrency(g.bouncedSum)}</strong></div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openPersonDetail(name, mode) {
+  const field = mode === 'clients' ? 'client' : 'accountHolder';
+  const checks = DB.checks.filter(c => (c[field] || '').trim() === name)
+    .sort((a, b) => (b.dueDate || '').localeCompare(a.dueDate || ''));
+  const total = checks.reduce((a, c) => a + (Number(c.amount) || 0), 0);
+  const bounced = checks.filter(c => c.status === 'bounced');
+
+  document.getElementById('personModalTitle').textContent = `${mode === 'clients' ? 'حساب مشتری' : 'سابقه صاحب حساب'}: ${name}`;
+  document.getElementById('personModalBody').innerHTML = `
+    ${bounced.length ? `<div class="alert-box alert-danger"><span>🚨</span><div>این شخص دارای <strong>${bounced.length} فقره چک برگشتی</strong> است. در معاملات آتی با احتیاط اقدام کنید.</div></div>` : ''}
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div class="kpi"><span class="kpi-label">تعداد کل چک</span><span class="kpi-val">${checks.length}</span></div>
+      <div class="kpi"><span class="kpi-label">جمع کل مبالغ</span><span class="kpi-val">${fmtCurrency(total)}</span></div>
+      <div class="kpi"><span class="kpi-label">برگشتی</span><span class="kpi-val" style="color:var(--danger);">${bounced.length}</span></div>
+    </div>
+    ${checks.map(c => {
+      const st = STATUS_INFO[c.status] || STATUS_INFO.pending;
+      return `<div class="check-card ${st.card}" style="cursor:pointer;" onclick="closeModal('personModal'); openCheckModal('${c.id}')">
+        <div class="check-top">
+          <strong>${fmtCurrency(c.amount)}</strong>
+          <span class="badge ${st.cls}">${st.label}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+          سررسید: <strong style="color:var(--text);">${esc(c.dueDate)}</strong> | بانک: ${esc(c.bank || '-')} |
+          ${mode==='clients' ? 'صاحب حساب: ' + esc(c.accountHolder || '-') : 'ارائه‌دهنده: ' + esc(c.client)}
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+  openModal('personModal');
+}
+
+/* =========================================================
+   ۱۰. نمودارهای SVG آفلاین، گزارشات و خروجی اکسل
+   ========================================================= */
+function renderReports() {
+  const yearSel = document.getElementById('reportYear');
+  const todayYear = JALALI.parse(JALALI.today()).jy;
+  const yearsSet = new Set([todayYear, todayYear + 1]);
+  DB.checks.forEach(c => { const p = JALALI.parse(c.dueDate); if (p) yearsSet.add(p.jy); });
+  const years = [...yearsSet].sort((a, b) => b - a);
+  const prevVal = parseInt(yearSel.value, 10) || todayYear;
+  yearSel.innerHTML = years.map(y => `<option value="${y}" ${y===prevVal?'selected':''}>سال ${y}</option>`).join('');
+  const selectedYear = parseInt(yearSel.value, 10);
+  const scope = document.getElementById('reportStatusScope').value;
+
+  const months = Array.from({ length: 12 }, (_, i) => ({
+    m: i + 1, name: JALALI.monthNames[i], count: 0, sum: 0, passed: 0, bounced: 0
+  }));
+
+  DB.checks.forEach(c => {
+    const p = JALALI.parse(c.dueDate);
+    if (!p || p.jy !== selectedYear) return;
+    if (scope === 'active' && !(c.status === 'pending' || c.status === 'bank')) return;
+    if (scope === 'passed' && c.status !== 'passed') return;
+    if (scope === 'bounced' && c.status !== 'bounced') return;
+    const slot = months[p.jm - 1];
+    slot.count++;
+    slot.sum += Number(c.amount) || 0;
+    if (c.status === 'passed') slot.passed += Number(c.amount) || 0;
+    if (c.status === 'bounced') slot.bounced += Number(c.amount) || 0;
+  });
+
+  // رسم نمودار میله‌ای SVG ۱۰۰٪ آفلاین
+  const maxVal = Math.max(...months.map(x => x.sum), 1);
+  const svgW = 720, svgH = 220, padB = 34, padT = 24, barW = 36, gap = 22;
+  let bars = '';
+  months.forEach((m, i) => {
+    const h = Math.round((m.sum / maxVal) * (svgH - padB - padT));
+    const x = 18 + i * (barW + gap);
+    const y = svgH - padB - h;
+    const shortVal = m.sum >= 1e9 ? (m.sum/1e9).toFixed(1)+'B' : m.sum >= 1e6 ? (m.sum/1e6).toFixed(1)+'M' : m.sum > 0 ? fmtMoney(m.sum) : '';
+    bars += `
+      <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h, 2)}" rx="6" fill="${m.sum > 0 ? '#14b8a6' : '#334155'}" opacity="${m.sum>0?0.92:0.35}"></rect>
+      <text x="${x + barW/2}" y="${y - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="10">${shortVal}</text>
+      <text x="${x + barW/2}" y="${svgH - 12}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">${m.name.slice(0,4)}</text>
+    `;
+  });
+  document.getElementById('monthlyChartWrap').innerHTML = `
+    <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;min-width:560px;height:auto;display:block;">
+      <line x1="10" y1="${svgH-padB}" x2="${svgW-10}" y2="${svgH-padB}" stroke="var(--border)" stroke-width="1"/>
+      ${bars}
+    </svg>`;
+
+  document.getElementById('monthlyTableBody').innerHTML = months.map(m => `
+    <tr>
+      <td><strong>${m.name} ${selectedYear}</strong></td>
+      <td>${m.count}</td>
+      <td><strong>${fmtCurrency(m.sum)}</strong></td>
+      <td style="color:var(--success);">${fmtCurrency(m.passed)}</td>
+      <td style="color:var(--danger);">${fmtCurrency(m.bounced)}</td>
+    </tr>`).join('');
+
+  // نمودار میله‌ای افقی وضعیت‌ها
+  const grand = DB.checks.reduce((a, c) => a + (Number(c.amount) || 0), 0) || 1;
+  const stOrder = ['pending', 'bank', 'passed', 'bounced', 'spent'];
+  const colors = { pending: 'var(--info)', bank: 'var(--warn)', passed: 'var(--success)', bounced: 'var(--danger)', spent: 'var(--purple)' };
+  document.getElementById('statusBarsWrap').innerHTML = stOrder.map(k => {
+    const arr = DB.checks.filter(c => c.status === k);
+    const s = arr.reduce((a, c) => a + (Number(c.amount) || 0), 0);
+    const pct = Math.round((s / grand) * 100);
+    return `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+          <span><strong>${STATUS_INFO[k].label}</strong> (${arr.length} فقره)</span>
+          <span><strong>${fmtCurrency(s)}</strong> (${pct}%)</span>
+        </div>
+        <div style="height:10px;background:var(--bg-elev);border-radius:999px;overflow:hidden;">
+          <div style="width:${pct}%;height:100%;background:${colors[k]};border-radius:999px;"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // اطلاعات وضعیت بکاپ و تنظیمات
+  document.getElementById('backupMetaInfo').innerHTML =
+    `وضعیت دیتابیس این دستگاه: نسخه تغییرات <strong>#${DB.meta.revision}</strong> | آخرین تغییر: <strong>${JALALI.fromTimestamp(DB.meta.lastModified)}</strong> | تعداد چک: <strong>${DB.checks.length}</strong> | معاملات اسکونت: <strong>${DB.deals.length}</strong>`;
+  document.getElementById('currencySelect').value = DB.settings.currency;
+  document.getElementById('removePinBtn').style.display = DB.settings.pin ? 'inline-flex' : 'none';
+}
+
+function exportCSV() {
+  if (!DB.checks.length) { showToast('چکی برای خروجی وجود ندارد.'); return; }
+  const headers = ['نوع چک','مبلغ','واحد','تاریخ سررسید','شناسه صیادی','سریال','بانک','مشتری','صاحب حساب','ثبت صیاد','وضعیت','خرج شده به / بانک واگذاری','تاریخ وضعیت','توضیحات'];
+  const rows = DB.checks.map(c => [
+    c.type === 'electronic' ? 'الکترونیک' : 'کاغذی',
+    c.amount, DB.settings.currency, c.dueDate, `'${c.sayyadId || ''}`, c.serial || '',
+    c.bank || '', c.client || '', c.accountHolder || '',
+    c.sayyadRegistered ? 'بله' : 'خیر',
+    (STATUS_INFO[c.status] || STATUS_INFO.pending).label,
+    c.status === 'spent' ? (c.spentTo || '') : (c.bankDepositedTo || ''),
+    c.statusDate || '', (c.note || '').replace(/\n/g, ' ')
+  ]);
+  const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  downloadBlob(blob, `chekyar-export-${JALALI.today().replace(/\//g,'-')}.csv`);
+  showToast('فایل اکسل (CSV) دانلود شد.');
+}
+
+/* =========================================================
+   ۱۱. پشتیبان‌گیری هوشمند با هشدار تداخل نسخه قدیمی
+   ========================================================= */
+let pendingBackupData = null;
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exportBackup() {
+  const payload = {
+    ...DB,
+    backupInfo: {
+      exportedAt: Date.now(),
+      exportedJalali: JALALI.fromTimestamp(Date.now()),
+      checksCount: DB.checks.length,
+      dealsCount: DB.deals.length
+    }
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const fname = `chekyar-backup-${JALALI.today().replace(/\//g,'-')}-rev${DB.meta.revision}.json`;
+  downloadBlob(blob, fname);
+  showToast('فایل پشتیبان ذخیره شد.');
+}
+
+function handleBackupFile(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const incoming = JSON.parse(reader.result);
+      if (!incoming || !Array.isArray(incoming.checks) || !incoming.meta) {
+        showToast('فایل انتخاب‌شده یک بکاپ معتبر چک‌یار نیست.');
+        return;
+      }
+      pendingBackupData = incoming;
+
+      const curTime = DB.meta.lastModified || 0;
+      const incTime = incoming.meta.lastModified || (incoming.backupInfo?.exportedAt || 0);
+      const curRev = DB.meta.revision || 0;
+      const incRev = incoming.meta.revision || 0;
+      const isOlder = (DB.checks.length > 0 || DB.deals.length > 0) && (incTime < curTime || incRev < curRev);
+
+      document.getElementById('conflictTitle').textContent = isOlder
+        ? '🚨 هشدار! این فایل بکاپ قدیمی‌تر از اطلاعات فعلی است'
+        : 'تأیید بازگردانی فایل پشتیبان';
+      document.getElementById('conflictTitle').style.color = isOlder ? 'var(--danger)' : 'var(--primary-hover)';
+
+      document.getElementById('conflictBody').innerHTML = `
+        ${isOlder ? `<div class="alert-box alert-danger"><span>⚠️</span><div><strong>مراقب باشید!</strong> اطلاعات فعلی روی این دستگاه جدیدتر از فایل بکاپ انتخابی است. در صورت ادامه، تغییرات جدیدتر پاک خواهند شد.</div></div>` : ''}
+        <table class="data-table">
+          <thead><tr><th>شاخص</th><th>اطلاعات فعلی دستگاه</th><th>فایل بکاپ ورودی</th></tr></thead>
+          <tbody>
+            <tr><td>آخرین تغییر</td><td>${JALALI.fromTimestamp(curTime)}</td><td><strong>${JALALI.fromTimestamp(incTime)}</strong></td></tr>
+            <tr><td>شماره نسخه</td><td>#${curRev}</td><td><strong>#${incRev}</strong></td></tr>
+            <tr><td>تعداد چک‌ها</td><td>${DB.checks.length}</td><td><strong>${incoming.checks.length}</strong></td></tr>
+            <tr><td>معاملات اسکونت</td><td>${DB.deals.length}</td><td><strong>${(incoming.deals || []).length}</strong></td></tr>
+          </tbody>
+        </table>`;
+      openModal('backupConflictModal');
+    } catch (e) {
+      showToast('خطا در خواندن فایل JSON.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function confirmRestoreBackup() {
+  if (!pendingBackupData) return;
+  const def = defaultDB();
+  DB = {
+    meta: { ...def.meta, ...(pendingBackupData.meta || {}) },
+    settings: { ...def.settings, ...(pendingBackupData.settings || {}) },
+    checks: pendingBackupData.checks || [],
+    deals: pendingBackupData.deals || []
+  };
+  saveDB(false);
+  pendingBackupData = null;
+  closeModal('backupConflictModal');
+  applyTheme();
+  updatePinUI();
+  switchTab('dashboard');
+  showToast('اطلاعات پشتیبان با موفقیت بازگردانی شد.');
+}
+
+/* =========================================================
+   ۱۲. تنظیمات، قفل PIN و پاک‌سازی
+   ========================================================= */
+let pinBuffer = '';
+
+function updatePinUI() {
+  document.getElementById('lockTopBtn').style.display = DB.settings.pin ? 'inline-flex' : 'none';
+  document.getElementById('removePinBtn').style.display = DB.settings.pin ? 'inline-flex' : 'none';
+}
+function lockApp() {
+  if (!DB.settings.pin) return;
+  pinBuffer = '';
+  renderPinDots();
+  document.getElementById('pinMsg').textContent = 'رمز عبور ۴ رقمی را وارد کنید';
+  document.getElementById('pinScreen').classList.add('open');
+}
+function pinPress(d) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += d;
+  renderPinDots();
+  if (pinBuffer.length === 4) {
+    if (pinBuffer === DB.settings.pin) {
+      document.getElementById('pinScreen').classList.remove('open');
+      pinBuffer = '';
+    } else {
+      document.getElementById('pinMsg').textContent = 'رمز اشتباه است! دوباره تلاش کنید';
+      setTimeout(() => { pinBuffer = ''; renderPinDots(); }, 350);
+    }
+  }
+}
+function pinBack() { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
+function pinClear() { pinBuffer = ''; renderPinDots(); }
+function renderPinDots() {
+  document.querySelectorAll('#pinDots .pin-dot').forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length));
+}
+
+function openPinSetupModal() {
+  document.getElementById('newPin1').value = '';
+  document.getElementById('newPin2').value = '';
+  openModal('pinSetupModal');
+}
+function saveNewPin() {
+  const p1 = toEnDigits(document.getElementById('newPin1').value).trim();
+  const p2 = toEnDigits(document.getElementById('newPin2').value).trim();
+  if (!/^\d{4}$/.test(p1)) { showToast('رمز باید دقیقاً ۴ رقم عددی باشد.'); return; }
+  if (p1 !== p2) { showToast('رمز و تکرار آن یکسان نیستند.'); return; }
+  DB.settings.pin = p1;
+  saveDB(false);
+  updatePinUI();
+  closeModal('pinSetupModal');
+  showToast('قفل رمز عبور ۴ رقمی فعال شد.');
+}
+function removePin() {
+  if (!confirm('قفل رمز عبور غیرفعال شود؟')) return;
+  DB.settings.pin = '';
+  saveDB(false);
+  updatePinUI();
+  showToast('رمز عبور حذف شد.');
+}
+
+function changeCurrency(val) {
+  DB.settings.currency = val;
+  saveDB(false);
+  recalcDiscount();
+  renderReports();
+  showToast(`واحد پول به ${val} تغییر یافت.`);
+}
+
+function clearAllDataConfirm() {
+  if (!confirm('هشدار: تمام چک‌ها و معاملات اسکونت پاک می‌شوند! آیا قبلش فایل بکاپ گرفته‌اید؟')) return;
+  if (!confirm('تأیید نهایی برای حذف کامل اطلاعات؟')) return;
+  DB = defaultDB();
+  saveDB(false);
+  applyTheme(); updatePinUI(); initDiscountForm(); switchTab('dashboard');
+  showToast('کل اطلاعات پاک‌سازی شد.');
+}
+
+/* =========================================================
+   ۱۳. راه‌اندازی اولیه + سرویس‌ورکر و دکمه نصب PWA
+   ========================================================= */
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme();
+  updatePinUI();
+  refreshDatalists();
+  updateTopSayyadAlert();
+  initDiscountForm();
+  renderDashboard();
+  if (DB.settings.pin) lockApp();
+});
+
+// ثبت سرویس‌ورکر برای اجرای ۱۰۰٪ آفلاین روی HTTPS / localhost
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(err => console.warn('ServiceWorker registration failed:', err));
+  });
+}
+
+// درخواست حافظه پایدار برای جلوگیری از پاک شدن دیتای آفلاین
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(() => {});
+}
+
+// مدیریت دکمه نصب مستقیم PWA روی اندروید و ویندوز
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('pwa-install-btn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  installBtn.style.display = 'inline-flex';
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  if (outcome === 'accepted') installBtn.style.display = 'none';
+  deferredInstallPrompt = null;
+});
+
+window.addEventListener('appinstalled', () => {
+  installBtn.style.display = 'none';
+  deferredInstallPrompt = null;
+  showToast('اپلیکیشن چک‌یار با موفقیت نصب شد.');
+});
+</script>
+</body>
+</html>
